@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tasks</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f5f6f8; color: #1f2937; }
+    main { max-width: 640px; margin: 3rem auto; padding: 1.5rem 2rem 2rem;
+           background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+    h1 { margin: 0 0 1.25rem; font-size: 1.5rem; }
+    .add-form { display: flex; gap: .5rem; margin-bottom: 1.5rem; }
+    input[type="text"] { flex: 1; padding: .6rem .75rem; border: 1px solid #d1d5db;
+                         border-radius: 6px; font: inherit; }
+    button { padding: .6rem .9rem; border: 1px solid transparent; border-radius: 6px;
+             font: inherit; cursor: pointer; }
+    .add-form button { background: #2563eb; color: #fff; }
+    .task-list { list-style: none; margin: 0; padding: 0; }
+    .task { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+            padding: .75rem 0; border-top: 1px solid #e5e7eb; }
+    .task .title { word-break: break-word; }
+    .task.completed .title { text-decoration: line-through; color: #9ca3af; }
+    .actions { display: flex; gap: .4rem; flex-shrink: 0; }
+    .toggle { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .delete { background: #fff; color: #b91c1c; border-color: #fecaca; }
+    .empty { color: #6b7280; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Tasks</h1>
+
+    <form method="post" action="{% url 'task_list' %}" class="add-form">
+      {% csrf_token %}
+      <input type="text" name="title" maxlength="200" placeholder="Add a new task"
+             aria-label="Task title" required>
+      <button type="submit">Add</button>
+    </form>
+
+    {% if tasks %}
+    <ul class="task-list">
+      {% for task in tasks %}
+      <li class="task{% if task.completed %} completed{% endif %}">
+        <span class="title">{{ task.title }}</span>
+        <div class="actions">
+          <form method="post" action="{% url 'task_toggle' task.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="toggle">{% if task.completed %}Undo{% else %}Done{% endif %}</button>
+          </form>
+          <form method="post" action="{% url 'task_delete' task.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="delete">Delete</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No tasks yet. Add one above.</p>
+    {% endif %}
+  </main>
+</body>
+</html>
